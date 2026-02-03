@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Love Results 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@400;600;700&family=Crimson+Text:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --pink:#ff5fa2;
+  --rose:#ff8ccf;
+  --green:#33c07b;
+  --red:#ff5a5a;
+  --cream:#fff6fb;
+  --velvet:#4a0f2c;
+  --gold:#e9c46a;
+  --bg:#fff4fa;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  font-family:"Cormorant Garamond",serif;
+  background:
+    radial-gradient(1200px 800px at 10% -10%, #ffe6f2 0%, transparent 55%),
+    radial-gradient(1000px 700px at 110% 0%, #ffe0ee 0%, transparent 60%),
+    linear-gradient(180deg, var(--cream), var(--bg));
+  color:var(--velvet);
+}
+
+/* ===== LAYOUT ===== */
+.wrapper{
+  max-width:1100px;
+  margin:auto;
+  padding:calc(env(safe-area-inset-top) + 24px) 20px 120px;
+}
+
+/* ===== GLASS CARD ===== */
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.8));
+  backdrop-filter:blur(18px) saturate(160%);
+  border-radius:28px;
+  padding:24px;
+  box-shadow:
+    0 30px 80px rgba(255,95,162,.18),
+    inset 0 1px 0 rgba(255,255,255,.8);
+  margin-bottom:24px;
+  border:1px solid rgba(255,95,162,.12);
+}
+
+/* ===== SCORE ===== */
+.score{
+  text-align:center;
+  font-size:30px;
+  font-weight:700;
+  letter-spacing:.3px;
+}
+.score span{color:var(--pink)}
+
+/* ===== HEADINGS ===== */
+h2,h3{
+  text-align:center;
+  font-weight:700;
+  letter-spacing:.3px;
+  margin:8px 0 16px;
+}
+h2{font-size:30px}
+h3{font-size:24px}
+
+/* ===== PUNISHMENT CHART ===== */
+.punishments{
+  display:grid;
+  gap:12px;
+}
+.punish{
+  padding:14px;
+  border-radius:16px;
+  background:#fff;
+  font-weight:600;
+  opacity:.4;
+  border:1px solid rgba(255,95,162,.1);
+}
+.punish.active{
+  opacity:1;
+  background:linear-gradient(135deg,#ffe6f2,#fff7fb);
+  border:2px solid var(--pink);
+  box-shadow:0 10px 24px rgba(255,95,162,.18);
+}
+.punish-note{
+  margin-top:14px;
+  text-align:center;
+  font-weight:700;
+  font-size:18px;
+  color:var(--velvet);
+}
+
+/* ===== ANSWER GRID ===== */
+.grid{
+  display:grid;
+  gap:16px;
+}
+@media(min-width:900px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:899px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+
+.tile{
+  background:#fff;
+  border-radius:18px;
+  padding:16px;
+  font-size:14px;
+  border:1px solid rgba(255,95,162,.1);
+  box-shadow:0 10px 24px rgba(255,95,162,.08);
+}
+.tile.correct{border-left:4px solid var(--green)}
+.tile.wrong{border-left:4px solid var(--red)}
+.tile b{display:block;margin-bottom:6px}
+.correctAns{
+  margin-top:6px;
+  color:var(--green);
+  font-weight:600;
+}
+
+/* ===== BUTTONS ===== */
+.btn{
+  padding:14px 22px;
+  border:none;
+  border-radius:20px;
+  background:linear-gradient(135deg,var(--pink),var(--rose));
+  color:#fff;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.2px;
+  cursor:pointer;
+  transition:.2s;
+  box-shadow:0 16px 30px rgba(255,95,162,.25);
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.96)}
+
+/* ===== ASK ===== */
+.ask{text-align:center}
+#noBtn{position:relative}
+
+/* ===== ACTIONS ===== */
+.actions{
+  display:flex;
+  justify-content:center;
+  margin:6px 0 26px;
+}
+
+/* ===== CELEBRATION ===== */
+.celebrate{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(800px 600px at 30% 20%, #ffd1e6 0%, transparent 55%),
+    radial-gradient(900px 700px at 70% 10%, #ffc4dd 0%, transparent 60%),
+    radial-gradient(circle,#ffb3d9,#ff5fa2);
+  color:#fff;
+  z-index:99;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  font-size:40px;
+  font-weight:700;
+  text-align:center;
+  overflow:hidden;
+}
+.celebrate-text{
+  font-family:"Crimson Text",serif;
+  font-size:58px;
+  color:crimson;
+  text-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+.particle{
+  position:absolute;
+  width:14px;height:14px;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  animation:blast 1.6s ease-out forwards;
+  animation-delay:var(--d);
+  opacity:.95;
+  pointer-events:none;
+}
+.particle.heart{
+  width:16px;height:16px;
+  background:#fff;
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+.particle.heart::before,
+.particle.heart::after{
+  content:"";
+  position:absolute;
+  width:16px;height:16px;
+  background:inherit;
+  border-radius:50%;
+}
+.particle.heart::before{top:-8px}
+.particle.heart::after{left:-8px}
+.particle.spark{
+  background:radial-gradient(circle at 30% 30%, #fff, var(--gold) 60%, transparent 70%);
+  border-radius:50%;
+  box-shadow:0 0 16px rgba(255,255,255,.8);
+}
+@keyframes blast{
+  0%{transform:translate(-50%,-50%) scale(.2);opacity:0}
+  10%{opacity:1}
+  100%{
+    transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(var(--s));
+    opacity:0;
+  }
+}
+
+/* ===== DOWNLOAD CARD ===== */
+#downloadCard{
+  position:absolute;
+  left:-9999px;
+  width:360px;
+  padding:28px;
+  background:#fff;
+  border-radius:24px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <!-- SCORE -->
+  <div class="card">
+    <div class="score">
+      You scored <span id="score"></span> / 10 💗
+    </div>
+  </div>
+
+  <!-- PUNISHMENT CHART -->
+  <div class="card">
+    <h3>Punishment Chart 😌</h3>
+    <div class="punishments" id="punishments"></div>
+    <div class="punish-note" id="punishNote"></div>
+  </div>
+
+  <!-- ANSWERS GRID -->
+  <div class="card">
+    <h3>Your Answers</h3>
+    <div class="grid" id="answers"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" onclick="download()">Download Result 📸</button>
+  </div>
+
+  <!-- ASK -->
+  <div class="card ask">
+    <h2>So… will you be my Valentine? 💕</h2>
+    <button class="btn" onclick="yes()">Yes 💖</button>
+    <button class="btn" id="noBtn">No 😐</button>
+  </div>
+
+</div>
+
+<!-- CELEBRATION -->
+<div class="celebrate" id="celebrate">
+  <div class="celebrate-text">She Said Yes 💖</div>
+</div>
+
+<!-- DOWNLOAD ONLY -->
+<div id="downloadCard">
+  <h2>Love Quiz Result 💖</h2>
+  <p>Score: <b id="dScore"></b> / 10</p>
+  <p><b id="dPunish"></b></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+const data=JSON.parse(sessionStorage.getItem("quizData"));
+score.textContent=data.score;
+
+/* PUNISHMENTS */
+const list=[
+"Get me 50 roses 🌹",
+"Plan a cute date 💕",
+"Write a handwritten love letter ✍️",
+"Surprise me with chocolates 🍫",
+"Do ALL of the above 😏"
+];
+const pWrap=document.getElementById("punishments");
+const pNote=document.getElementById("punishNote");
+let active;
+let activeIndex=0;
+const maxScore = (data.quiz && data.quiz.length) ? data.quiz.length : 10;
+if(data.score<=2) activeIndex=0;
+else if(data.score<=4) activeIndex=1;
+else if(data.score<=6) activeIndex=2;
+else if(data.score<=8) activeIndex=3;
+else activeIndex=4;
+
+list.forEach((t,i)=>{
+  const d=document.createElement("div");
+  d.className="punish";
+  d.textContent=`${i+1}. ${t}`;
+  if(i===activeIndex){
+    d.classList.add("active");
+    active=t;
+  }
+  pWrap.appendChild(d);
+});
+if(data.score===maxScore && activeIndex===4){
+  pNote.textContent="You Know Me Well, So I Deserve Them All 😉";
+}
+
+/* ANSWERS */
+const aWrap=document.getElementById("answers");
+data.answers.forEach(a=>{
+  const d=document.createElement("div");
+  d.className="tile "+(a.isCorrect?"correct":"wrong");
+  d.innerHTML=`<b>${a.q}</b>Your answer: ${a.chosen}`;
+  if(!a.isCorrect)
+    d.innerHTML+=`<div class="correctAns">Correct: ${a.correct}</div>`;
+  aWrap.appendChild(d);
+});
+
+/* DOWNLOAD */
+dScore.textContent=data.score;
+dPunish.textContent=active;
+function download(){
+  html2canvas(downloadCard).then(c=>{
+    const a=document.createElement("a");
+    a.href=c.toDataURL();
+    a.download="valentine-result.png";
+    a.click();
+  });
+}
+
+/* NO BUTTON MOVE ON CLICK */
+noBtn.onclick=()=>{
+  noBtn.style.transform=`translate(${Math.random()*160-80}px,${Math.random()*80-40}px)`;
+};
+
+/* YES CELEBRATION */
+let celebrateTimer;
+function spawnBurst(){
+  const burstX=(Math.random()*100).toFixed(2)+"vw";
+  const burstY=(Math.random()*100).toFixed(2)+"vh";
+  for(let i=0;i<28;i++){
+    const p=document.createElement("div");
+    p.className="particle "+(Math.random()<0.65?"heart":"spark");
+    p.style.left=burstX;
+    p.style.top=burstY;
+    p.style.setProperty("--x",`${(Math.random()*2-1)*45}vw`);
+    p.style.setProperty("--y",`${(Math.random()*2-1)*35}vh`);
+    p.style.setProperty("--s",(0.5+Math.random()*1.6).toFixed(2));
+    p.style.setProperty("--d",`${(Math.random()*0.35).toFixed(2)}s`);
+    p.addEventListener("animationend",()=>p.remove());
+    celebrate.appendChild(p);
+  }
+}
+function yes(){
+  celebrate.style.display="flex";
+  if(celebrateTimer) return;
+  for(let i=0;i<4;i++) spawnBurst();
+  celebrateTimer=setInterval(spawnBurst,700);
+}
+</script>
+
+</body>
+</html>

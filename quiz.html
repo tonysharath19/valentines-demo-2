@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Love Quiz</title>
+
+<style>
+:root{
+  --pink:#ff5fa2;
+  --rose:#ff8ccf;
+  --green:#3ac97a;
+  --red:#ff5a5a;
+  --bg1:#fff1f8;
+  --bg2:#ffe6f2;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;height:100%;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:radial-gradient(circle at top,var(--bg2),var(--bg1));
+  overflow:hidden;
+}
+
+/* HEART BACKGROUND */
+.hearts{position:fixed;inset:0;pointer-events:none;z-index:0}
+.heart{
+  position:absolute;width:10px;height:10px;
+  background:currentColor;transform:rotate(45deg);
+  animation:float 14s linear infinite;opacity:.5;
+}
+.heart::before,.heart::after{
+  content:"";position:absolute;width:10px;height:10px;
+  background:currentColor;border-radius:50%;
+}
+.heart::before{top:-5px}
+.heart::after{left:-5px}
+@keyframes float{
+  from{transform:translateY(110vh) rotate(45deg);opacity:0}
+  to{transform:translateY(-10vh) rotate(45deg);opacity:.7}
+}
+
+/* LAYOUT */
+.viewport{
+  position:relative;z-index:1;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right)
+          env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* GLASS CARD */
+.card{
+  width:92%;max-width:440px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.55));
+  backdrop-filter:blur(20px) saturate(160%);
+  border-radius:28px;
+  padding:24px 22px 30px;
+  box-shadow:
+    0 35px 80px rgba(255,95,162,.25),
+    inset 0 1px 0 rgba(255,255,255,.8);
+  animation:enter .8s ease, floatCard 6s ease-in-out infinite;
+  text-align:center;
+}
+@keyframes enter{
+  from{opacity:0;transform:translateY(30px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+@keyframes floatCard{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+  100%{transform:translateY(0)}
+}
+
+/* PROGRESS */
+.progress-wrap{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:8px;
+}
+.progress-heart{font-size:18px}
+.progress{
+  flex:1;display:grid;
+  grid-template-columns:repeat(10,1fr);
+  gap:6px;
+}
+.segment{
+  height:8px;border-radius:6px;
+  background:rgba(255,95,162,.15);
+  transition:.35s;
+}
+.segment.correct{
+  background:linear-gradient(135deg,var(--pink),var(--rose));
+  animation:shimmer .6s;
+}
+.segment.wrong{
+  background:linear-gradient(135deg,var(--red),#ff9a9a);
+  animation:pulse .4s;
+}
+@keyframes shimmer{
+  from{filter:brightness(1)}
+  to{filter:brightness(1.4)}
+}
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+
+/* COUNT */
+.count{
+  font-size:13px;
+  opacity:.65;
+  margin-bottom:10px;
+}
+
+/* QUESTION */
+.question{
+  font-size:19px;font-weight:700;
+  margin:10px 0 18px;color:#3a0a2b;
+}
+
+/* MEDIA */
+.media img,.media video{
+  max-width:100%;max-height:220px;
+  border-radius:18px;margin-bottom:16px;
+}
+
+/* ANSWERS */
+.answers{display:grid;gap:14px}
+.answer{
+  padding:16px;border-radius:18px;
+  background:#fff;font-size:15px;font-weight:600;
+  cursor:pointer;transition:.2s;
+}
+.answer:active{transform:scale(.94)}
+.answer.correct{
+  background:linear-gradient(135deg,#eafff2,#f7fff9);
+  box-shadow:0 0 0 2px var(--green),0 0 20px rgba(58,201,122,.5);
+  animation:shimmer .6s;
+}
+.answer.wrong{
+  background:#ffecec;
+  box-shadow:0 0 0 2px var(--red);
+}
+
+/* WRONG POPUP */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.55);
+  display:none;align-items:center;justify-content:center;
+  z-index:10;
+}
+.popup{
+  background:#fff;border-radius:24px;
+  padding:26px;max-width:320px;text-align:center;
+  animation:pop .35s;
+}
+@keyframes pop{
+  from{transform:scale(.8) rotate(-2deg);opacity:0}
+  to{transform:scale(1) rotate(0)}
+}
+.popup h3{color:var(--pink);margin-bottom:8px}
+.popup button{
+  padding:12px 22px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--pink),var(--rose));
+  color:#fff;font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<div class="viewport">
+  <div class="card">
+
+    <div class="progress-wrap">
+      <div class="progress-heart">💔</div>
+      <div class="progress" id="progress"></div>
+      <div class="progress-heart">❤️</div>
+    </div>
+
+    <div class="count" id="count"></div>
+    <div class="question" id="question"></div>
+    <div class="media" id="media"></div>
+    <div class="answers" id="answers"></div>
+
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="popup">
+    <h3 id="popTitle"></h3>
+    <p id="popText"></p>
+    <button onclick="closePop()">Okay 😌</button>
+  </div>
+</div>
+
+<script>
+/* HEARTS */
+const hc=['#ff5fa2','#ff8ccf','#b84dff','#ffffff'];
+const hl=document.getElementById('hearts');
+for(let i=0;i<18;i++){
+  const e=document.createElement('div');
+  e.className='heart';
+  e.style.left=Math.random()*100+'vw';
+  e.style.animationDuration=10+Math.random()*6+'s';
+  e.style.animationDelay=`-${Math.random()*12}s`;
+  e.style.color=hc[Math.floor(Math.random()*hc.length)];
+  hl.appendChild(e);
+}
+
+let userAnswers=[];
+let score=0;
+
+/* QUIZ DATA */
+const quiz=[
+{q:"When did we first meet?",
+ a:["At a party","On a normal day","Through friends","I don’t remember"],
+ c:1,h:"Seriously? 😤",m:"You forgot our first meet??"},
+
+{q:"What’s my most annoying habit?",
+ a:["Overthinking","Sleeping","Being late","Phone all day"],
+ c:0,h:"Hmm 🤨",m:"Living with me and still guessing??"},
+
+{q:"What do I do when I’m upset?",
+ a:["Get angry","Cry","Stay silent","Act normal"],
+ c:2,h:"Dangerous 😒",m:"You didn’t notice this?"},
+
+{q:"What do I value more?",
+ a:["Gifts","Food","Sleep","Quality time"],
+ c:3,h:"Pay attention 😌",m:"Time matters to me."},
+
+{q:"My biggest soft spot?",
+ a:["Compliments","Late-night talks","Chocolates","Surprises"],
+ c:1,h:"Ouch 🥺",m:"Late-night talks are sacred."},
+
+/* Q6 — IMAGE */
+{q:"What does this moment mean to me?",
+ img:"https://images.unsplash.com/photo-1664634178754-503e966c0359?w=600&auto=format&fit=crop&q=60",
+ a:["Laughter","Closeness","Memory","Nothing"],
+ c:1,h:"Nope 😐",m:"That closeness mattered."},
+
+/* Q7 — IMAGE */
+{q:"What did I feel here?",
+ img:"https://images.unsplash.com/photo-1475204257634-df83964505c0?w=600&auto=format&fit=crop&q=60",
+ a:["Safe","Happy","Lost","Okay"],
+ c:0,h:"Missed it 🥺",m:"That safety was rare."},
+
+/* Q8 — IMAGE */
+{q:"Why is this memory important?",
+ img:"https://images.unsplash.com/photo-1584385002340-d886f3a0f097?w=600&auto=format&fit=crop&q=60",
+ a:["Random","Changed something","Funny","Aesthetic"],
+ c:1,h:"Think again 😶",m:"This changed things."},
+
+/* Q9 — VIDEO */
+{q:"What was I feeling here?",
+ vid:"vid1.mp4",
+ a:["Bored","Nervous","Angry","Confident"],
+ c:1,h:"Hmm 😌",m:"Read my emotions better."},
+
+/* Q10 — VIDEO */
+{q:"What was I hoping for?",
+ vid:"vid2.mp4",
+ a:["Food","Nothing","You","Run Faster"],
+ c:2,h:"That hurt 😔",m:"I was waiting for YOU."}
+];
+
+/* PRELOAD MEDIA */
+quiz.forEach(Q=>{
+  if(Q.img){
+    const img=new Image();
+    img.src=Q.img;
+  }
+  if(Q.vid){
+    const v=document.createElement("video");
+    v.preload="auto";
+    v.src=Q.vid;
+  }
+});
+
+let i=0;
+const qEl=question, aEl=answers, mEl=media, cnt=count;
+const prog=document.getElementById('progress');
+quiz.forEach(()=>prog.innerHTML+=`<div class="segment"></div>`);
+
+function load(){
+  const Q=quiz[i];
+  cnt.textContent=`Question ${i+1} of ${quiz.length}`;
+  qEl.textContent=Q.q;
+  aEl.innerHTML='';mEl.innerHTML='';
+  if(Q.img)mEl.innerHTML=`<img src="${Q.img}" loading="eager" decoding="async">`;
+  if(Q.vid){
+  mEl.innerHTML = `
+    <video
+      src="${Q.vid}"
+      controls
+      muted
+      playsinline
+      preload="auto"
+      style="width:100%;max-height:220px;border-radius:18px;background:#000;"
+    ></video>
+  `;
+}
+
+  Q.a.forEach((t,idx)=>{
+    const b=document.createElement('div');
+    b.className='answer';
+    b.textContent=t;
+    b.onclick=()=>pick(b,idx);
+    aEl.appendChild(b);
+  });
+}
+
+function pick(el,idx){
+  document.querySelectorAll('.answer').forEach(b=>b.style.pointerEvents='none');
+  const seg=document.querySelectorAll('.segment')[i];
+  userAnswers.push({
+    q: quiz[i].q,
+    chosen: quiz[i].a[idx],
+    correct: quiz[i].a[quiz[i].c],
+    isCorrect: idx===quiz[i].c
+  });
+  if(idx===quiz[i].c){
+    score++;
+    el.classList.add('correct');
+    seg.classList.add('correct');
+    setTimeout(next,700);
+  }else{
+    el.classList.add('wrong');
+    seg.classList.add('wrong');
+    popTitle.textContent=quiz[i].h;
+    popText.textContent=quiz[i].m;
+    overlay.style.display='flex';
+  }
+}
+
+function closePop(){
+  overlay.style.display='none';
+  next();
+}
+
+function next(){
+  i++;
+  if(i<quiz.length)load();
+  else{
+    sessionStorage.setItem("quizData", JSON.stringify({
+      quiz, score, answers: userAnswers
+    }));
+    location.href="results.html";
+  }
+}
+
+load();
+</script>
+
+</body>
+</html>

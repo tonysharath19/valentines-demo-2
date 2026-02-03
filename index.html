@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>A Little Test of Love</title>
+
+  <style>
+    :root {
+      --pink: #ff5fa2;
+      --rose: #ff8ccf;
+      --bg1: #1a001f;
+      --bg2: #3b0a45;
+      --glass: rgba(255,255,255,0.14);
+      --blur: blur(16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* ================= BACKGROUND HEART LAYER ================= */
+
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: currentColor;
+      transform: rotate(45deg);
+      animation: float 10s linear infinite;
+      opacity: 0.6;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: currentColor;
+      border-radius: 50%;
+    }
+
+    .heart::before { top: -5px; left: 0; }
+    .heart::after { left: -5px; top: 0; }
+
+    @keyframes float {
+      from {
+        transform: translateY(110vh) rotate(45deg);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(-10vh) rotate(45deg);
+        opacity: 0.8;
+      }
+    }
+
+    /* ================= CENTER WRAPPER ================= */
+
+    .viewport {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+    }
+
+    /* ================= CARD ================= */
+
+    .card {
+      width: 92%;
+      max-width: 420px;
+      background: var(--glass);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+      animation: fadeUp 0.9s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    p {
+      font-size: 15px;
+      opacity: 0.9;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--pink), var(--rose));
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255,95,162,0.45);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ================= MODAL ================= */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 20px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--glass);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      animation: scaleIn 0.3s ease;
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    .error {
+      font-size: 14px;
+      color: #ffb3d9;
+      display: none;
+    }
+
+    .shake {
+      animation: shake 0.35s;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEART BACKGROUND -->
+  <div class="hearts-layer" id="hearts"></div>
+
+  <!-- CENTERED CONTENT -->
+  <div class="viewport">
+    <div class="card">
+      <h1>A Little Test of Love 💗</h1>
+      <p>How Well Do You Know Me?</p>
+      <button class="btn" onclick="openModal()">Start Quiz</button>
+    </div>
+  </div>
+
+  <!-- PASSCODE MODAL -->
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal">
+      <h2>Enter Your Private Code</h2>
+      <input type="number" inputmode="numeric" placeholder="••••" id="codeInput" />
+      <button class="btn" onclick="checkCode()">Unlock 💖</button>
+      <div class="error" id="errorMsg">
+        This space is not meant for everyone 😌
+      </div>
+    </div>
+  </div>
+
+  <!-- HEART SCRIPT -->
+  <script>
+    const colors = ['#ff4fd8', '#ffffff', '#ff2e2e', '#b84dff'];
+    const container = document.getElementById('hearts');
+
+    for (let i = 0; i < 22; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = 6 + Math.random() * 6 + 's';
+      heart.style.animationDelay = `-${Math.random() * 10}s`;
+      heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+      container.appendChild(heart);
+    }
+  </script>
+
+  <!-- AUTH SCRIPT -->
+  <script>
+    const CORRECT_CODE = "0143";
+
+    function openModal() {
+      document.getElementById('overlay').style.display = 'flex';
+      setTimeout(() => document.getElementById('codeInput').focus(), 200);
+    }
+
+    function checkCode() {
+      const input = document.getElementById('codeInput');
+      const modal = document.getElementById('modal');
+      const error = document.getElementById('errorMsg');
+
+      if (input.value === CORRECT_CODE) {
+        error.style.display = 'none';
+        setTimeout(() => window.location.href = "quiz.html", 500);
+      } else {
+        error.style.display = 'block';
+        modal.classList.add('shake');
+        input.value = '';
+        setTimeout(() => modal.classList.remove('shake'), 350);
+      }
+    }
+  </script>
+
+</body>
+</html>
